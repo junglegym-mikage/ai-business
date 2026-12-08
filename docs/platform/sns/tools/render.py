@@ -699,6 +699,57 @@ def sort_slide(series, title, items, k, show=False, note=None):
     return img.convert("RGB")
 
 
+def timer_reel(sp):
+    """型M タイマー付き（2026-12-08〜）。表紙→画面中央のストップウォッチが進み、決めた秒数ごとに1行ずつ出る→合計→まとめ→最後の案内。"""
+    s, acc = sp["series"], ACC[sp["series"]]
+    base, _ = frame_base(s)
+    base = base.convert("RGB")
+    cover = slide(s, sp["cover"][0], sp["cover"][1], cover=True)
+    outro = slide(s, sp["outro"][0], sp["outro"][1], None, sp["note"])
+    c0, total, hold = 2.2, sp["total"], 2.5
+    t1 = c0 + total + hold
+    t2 = t1 + 2.4
+
+    def paste(im):
+        img = base.copy()
+        img.paste(im, (0, 230))
+        return img.convert("RGBA")
+
+    def fn(t):
+        if t < c0:
+            return paste(cover)
+        if t >= t2:
+            return end_card(s, (t - t2) / 1.2)
+        if t >= t1:
+            return paste(outro)
+        e = min(t - c0, total)
+        img = base.copy().convert("RGBA")
+        d = ImageDraw.Draw(img)
+        text_block(img, d, wrap(d, sp["title"], font(56), 940), 330, 56, t=99)
+        d.rounded_rectangle([190, 440, 890, 640], 40, fill=(26, 44, 70, 255), outline=acc + (255,), width=6)
+        clock = f"0:{int(e):02d}.{int((e % 1) * 10)}"
+        fc = font(130)
+        d.text(((W - d.textlength(clock, font=fc)) / 2, 450), clock, font=fc, fill=WHITE + (255,))
+        y = 700
+        for sec, txt in sp["steps"]:
+            if e >= sec:
+                a = int(255 * ease((e - sec) / 0.4))
+                d.text((90, y), f"0:{sec:02d}", font=font(40), fill=acc + (a,))
+                for k, line in enumerate(wrap(d, txt, font(48), 760)):
+                    d.text((230, y - 4 + k * 64), line, font=font(48), fill=WHITE + (a,))
+                y += 64 * len(wrap(d, txt, font(48), 760)) + 36
+        if t - c0 >= total:
+            a = int(255 * ease((t - c0 - total) / 0.4))
+            lines = wrap(d, sp["summary"], font(50), 920)
+            yy = max(y + 20, 1230)
+            for k, line in enumerate(lines):
+                d.text(((W - d.textlength(line, font=font(50))) / 2, yy + k * 66), line, font=font(50), fill=acc + (a,))
+        f = font(26, False)
+        d.text(((W - d.textlength(sp["note"], font=f)) / 2, 1450), sp["note"], font=f, fill=MUTED + (255,))
+        return img
+    return fn, t2 + 2.6
+
+
 def spec_slides_w2(sp):
     s = sp["series"]
     out = [slide(s, sp["cover"][0], sp["cover"][1], cover=True)]
@@ -764,6 +815,11 @@ def build_w2(out, content="content_w2", only=None):
         im.save(out / f"{name}.jpg", quality=92)
     for key, sp in C.REELS.items():
         if only and key not in only:
+            continue
+        if sp.get("kind") == "timer":  # 型M（2026-12-08〜）：動くタイマーのため専用の描画
+            fn, dur = timer_reel(sp)
+            render_reel(out / f"reel-{key}.mp4", fn, dur)
+            print("rendered", key, f"{dur:.1f}s")
             continue
         sl = spec_slides_w2(sp)
         if sp.get("kind") == "table":

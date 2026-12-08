@@ -1,15 +1,19 @@
 {
  "version": 2,
- "cash": "49444.30507564533270174850",
- "trading_day": "2026-12-01",
- "last_date": "2026-12-01",
+ "cash": "49261.20255775033270174850",
+ "trading_day": "2026-12-08",
+ "last_date": "2026-12-08",
  "daily_realized_pnl": "0",
  "positions": {},
  "stops": {},
  "pending": [],
  "seen_client_ids": [
   "2026-10-30-SCHD-enter",
-  "2026-11-04-VEA-enter"
+  "2026-11-04-VEA-enter",
+  "2026-12-03-1306.T-enter",
+  "2026-12-03-1475.T-enter",
+  "2026-12-04-1306.T-exit",
+  "2026-12-04-1475.T-exit"
  ],
  "halted": "",
  "limit_hit_streak": 0,
@@ -57,6 +61,54 @@
    "kind": "stop_gap",
    "symbol": "SCHD",
    "detail": "sell 2 @ 34.8326"
+  },
+  {
+   "date": "2026-12-03",
+   "kind": "accepted",
+   "symbol": "1306.T",
+   "detail": "buy 17 (20日高値ブレイク・200日平均の上)"
+  },
+  {
+   "date": "2026-12-03",
+   "kind": "accepted",
+   "symbol": "1475.T",
+   "detail": "buy 18 (20日高値ブレイク・200日平均の上)"
+  },
+  {
+   "date": "2026-12-04",
+   "kind": "filled",
+   "symbol": "1306.T",
+   "detail": "buy 17 @ 418.0089 (20日高値ブレイク・200日平均の上)"
+  },
+  {
+   "date": "2026-12-04",
+   "kind": "filled",
+   "symbol": "1475.T",
+   "detail": "buy 18 @ 411.3056 (20日高値ブレイク・200日平均の上)"
+  },
+  {
+   "date": "2026-12-04",
+   "kind": "accepted",
+   "symbol": "1306.T",
+   "detail": "sell 17 (終値 411.200012 < 50日平均)"
+  },
+  {
+   "date": "2026-12-04",
+   "kind": "accepted",
+   "symbol": "1475.T",
+   "detail": "sell 18 (終値 405.200012 < 50日平均)"
+  },
+  {
+   "date": "2026-12-07",
+   "kind": "filled",
+   "symbol": "1306.T",
+   "detail": "sell 17 @ 413.3932 (終値 411.200012 < 50日平均)"
+  },
+  {
+   "date": "2026-12-07",
+   "kind": "filled",
+   "symbol": "1475.T",
+   "detail": "sell 18 @ 407.0963 (終値 405.200012 < 50日平均)"
   }
  ],
  "trades": [
@@ -103,6 +155,50 @@
    "cost_jpy": "11.03",
    "realized_jpy": "-266.14",
    "reason": "stop_gap"
+  },
+  {
+   "date": "2026-12-04",
+   "symbol": "1306.T",
+   "side": "buy",
+   "quantity": 17,
+   "price": "418.0089",
+   "price_jpy": "418.01",
+   "cost_jpy": "7.11",
+   "realized_jpy": "0.00",
+   "reason": "20日高値ブレイク・200日平均の上"
+  },
+  {
+   "date": "2026-12-04",
+   "symbol": "1475.T",
+   "side": "buy",
+   "quantity": 18,
+   "price": "411.3056",
+   "price_jpy": "411.31",
+   "cost_jpy": "7.40",
+   "realized_jpy": "0.00",
+   "reason": "20日高値ブレイク・200日平均の上"
+  },
+  {
+   "date": "2026-12-07",
+   "symbol": "1306.T",
+   "side": "sell",
+   "quantity": 17,
+   "price": "413.3932",
+   "price_jpy": "413.39",
+   "cost_jpy": "7.03",
+   "realized_jpy": "-78.47",
+   "reason": "終値 411.200012 < 50日平均"
+  },
+  {
+   "date": "2026-12-07",
+   "symbol": "1475.T",
+   "side": "sell",
+   "quantity": 18,
+   "price": "407.0963",
+   "price_jpy": "407.10",
+   "cost_jpy": "7.33",
+   "realized_jpy": "-75.77",
+   "reason": "終値 405.200012 < 50日平均"
   }
  ]
 }

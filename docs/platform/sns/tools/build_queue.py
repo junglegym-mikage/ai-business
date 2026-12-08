@@ -11,6 +11,7 @@ import content_w2 as C2
 import content_w3 as C3
 import content_w4 as C4
 import content_w5 as C5
+import content_w6 as C6
 
 HERE = Path(__file__).resolve().parent
 SNS = HERE.parent
@@ -71,6 +72,23 @@ def week(C, folder, story_name=lambda s: s):
     return out
 
 
+def gap(C):
+    """12/9〜12/12 の穴埋め（2026-12-08〜）：5週目で見送り（未公開）になった動画を新しい日時で載せ直す。ファイルは元の週のフォルダ。"""
+    out = []
+    base = "docs/platform/sns"
+    for date, keys, (story, o1, o2) in C.GAP:
+        out.append(dict(id=f"{date}-story", at=f"{date}T06:40:00+09:00", type="STORIES", file=f"{base}/{story}.jpg",
+                        poll=f"{o1}／{o2}（APIではアンケートを付けられないため、付ける場合はアプリで追加）"))
+        for t, k in zip(C.TIMES, keys):
+            hh, mm = t.split(":")
+            cap = caption_v2(C.GAP_REELS[k])
+            assert len(cap) <= 2200 and "ココナラ" not in cap, k
+            wk = k.split("-")[0][1:]
+            out.append(dict(id=f"{date}-{int(hh):02d}{mm}", at=f"{date}T{int(hh):02d}:{mm}:00+09:00", type="REELS",
+                            file=f"{base}/week{wk}/reel-{k}.mp4", caption=cap))
+    return out
+
+
 def main():
     old = old_captions()
     q = []
@@ -92,6 +110,8 @@ def main():
     q += week(C3, "docs/platform/sns/week3")
     q += week(C4, "docs/platform/sns/week4")
     q += week(C5, "docs/platform/sns/week5")
+    q += gap(C6)
+    q += week(C6, "docs/platform/sns/week6")
     (SNS / "queue.json").write_text(json.dumps(q, ensure_ascii=False, indent=1) + "\n")
     print(len(q), "items")
 

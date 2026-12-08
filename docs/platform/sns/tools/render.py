@@ -588,9 +588,135 @@ def pair_slide(series, k, total, a, b, pick=None, why=None, note=None):
     return img.convert("RGB")
 
 
+ZONE = [(255, 107, 107), (244, 162, 97), (255, 209, 102), (120, 220, 140), (90, 200, 250), (155, 140, 255), (200, 210, 225)]
+
+
+def zone_slide(series, tb, note, filled=None, hl=None, show_foot=True):
+    """型J ゾーン表／型L 書き込み（2026-12-08〜）。1080x1350。
+    tb["zone"] が真なら、1列目のセルを段階ごとの色で塗る（あなたはどのゾーン？）。
+    filled が数値なら、その行数まで値を出し、残りは空欄（1行ずつ埋めていく）。hl はいま埋めた行を光らせる。"""
+    img, d = frame_base(series, CW, CH, safe_top=70)
+    acc = ACC[series]
+    y = text_block(img, d, wrap(d, tb["title"], font(56), 900), 180, 56, t=99)
+    head, rows = tb["head"], tb["rows"]
+    n = len(head)
+    fs = 36 if n <= 2 else (32 if n == 3 else 30)
+    f, fb = font(fs, False), font(fs)
+    x0, x1 = 60, CW - 60
+    need = [max(d.textlength(str(r[i]), font=fb) for r in [head] + rows) + 36 for i in range(n)]
+    while sum(need) > (x1 - x0) and fs > 24:
+        fs -= 2
+        f, fb = font(fs, False), font(fs)
+        need = [max(d.textlength(str(r[i]), font=fb) for r in [head] + rows) + 36 for i in range(n)]
+    sc = min(1.0, (x1 - x0) / sum(need))
+    ws = [w * sc for w in need]
+    extra = ((x1 - x0) - sum(ws)) / n  # 余りは各列に均等に配る（ゾーン表・書き込み）
+    ws = [w + extra for w in ws]
+    rh = min(110, int((CH - 260 - (y + 40)) / (len(rows) + 1)))
+    y += 30
+    d.rounded_rectangle([x0, y, x1, y + rh], 16, fill=acc + (255,))
+    x = x0
+    for i, h in enumerate(head):
+        tw = d.textlength(h, font=fb)
+        d.text((x + (ws[i] - tw) / 2, y + (rh - fs) / 2 - 6), h, font=fb, fill=BG + (255,))
+        x += ws[i]
+    for j, r in enumerate(rows):
+        yy = y + rh * (j + 1)
+        on = hl is not None and j == hl
+        if on:
+            d.rectangle([x0, yy, x1, yy + rh], fill=(30, 62, 80, 255), outline=acc + (255,), width=4)
+        elif j % 2 == 0:
+            d.rectangle([x0, yy, x1, yy + rh], fill=(32, 52, 82, 255))
+        x = x0
+        for i, c in enumerate(r):
+            c = str(c)
+            if filled is not None and j >= filled and i > 0:
+                c = ""
+            if tb.get("zone") and i == 0:
+                d.rectangle([x + 6, yy + 6, x + ws[0] - 6, yy + rh - 6], fill=ZONE[j % len(ZONE)] + (255,))
+                col = BG
+            else:
+                col = WHITE
+            ff = fb if i == 0 else f
+            tw = d.textlength(c, font=ff)
+            tx = x + 18 if (i == 0 and n > 2 and not tb.get("zone")) else x + (ws[i] - tw) / 2
+            d.text((tx, yy + (rh - fs) / 2 - 6), c, font=ff, fill=col + (255,))
+            x += ws[i]
+    yb = y + rh * (len(rows) + 1) + 40
+    if tb.get("foot") and show_foot:
+        text_block(img, d, wrap(d, tb["foot"], font(40), 940), yb, 40, color=acc, t=99)
+    if note:
+        fn = font(26, False)
+        d.text(((CW - d.textlength(note, font=fn)) / 2, CH - 130), note, font=fn, fill=MUTED + (255,))
+    return img.convert("RGB")
+
+
+def verdict_color(v):
+    if "入れない" in v or "やらない" in v:
+        return (255, 107, 107)
+    if v.startswith("自分"):
+        return (255, 209, 102)
+    if "AI" in v or "下書き" in v:
+        return (90, 200, 250)
+    return (120, 220, 140)
+
+
+def sort_slide(series, title, items, k, show=False, note=None):
+    """型K 仕分け（2026-12-08〜）。上にタイトルを固定し、項目を1つずつ出して判定を見せる。下にここまでの結果を小さく並べる。"""
+    img, d = frame_base(series, CW, CH, safe_top=70)
+    acc = ACC[series]
+    y = text_block(img, d, wrap(d, title, font(50), 940), 160, 50, color=WHITE, t=99, gap=1.3)
+    item, verdict, why = items[k]
+    cnt = f"{k + 1}/{len(items)}"
+    d.text(((CW - d.textlength(cnt, font=font(40))) / 2, y + 20), cnt, font=font(40), fill=acc + (255,))
+    top = y + 90
+    d.rounded_rectangle([60, top, CW - 60, top + 230], 30, fill=(26, 44, 70, 255), outline=(70, 90, 120, 255), width=3)
+    lines = wrap(d, item, font(60), 880)
+    ty = top + (230 - len(lines) * 80) / 2
+    text_block(img, d, lines, int(ty), 60, color=WHITE, t=99, gap=1.3)
+    vy = top + 270
+    if show:
+        vc = verdict_color(verdict)
+        fv = font(64)
+        tw = d.textlength(verdict, font=fv)
+        d.rounded_rectangle([(CW - tw) / 2 - 50, vy, (CW + tw) / 2 + 50, vy + 120], 60, fill=vc + (255,))
+        d.text(((CW - tw) / 2, vy + 18), verdict, font=fv, fill=BG + (255,))
+        if why:
+            text_block(img, d, wrap(d, why, font(42, False), 900), vy + 150, 42, color=MUTED, t=99, bold=False)
+    else:
+        msg = "どっち？"
+        d.text(((CW - d.textlength(msg, font=font(60))) / 2, vy + 24), msg, font=font(60), fill=MUTED + (255,))
+    # ここまでの結果（小さく）
+    done = items[:k + 1] if show else items[:k]
+    yy = CH - 170 - 46 * len(items)
+    for it, v, _ in done:
+        s = f"{it[:14]}{'…' if len(it) > 14 else ''} → {v}"
+        d.text((90, yy), s, font=font(30, False), fill=verdict_color(v) + (255,))
+        yy += 46
+    if note:
+        f = font(26, False)
+        d.text(((CW - d.textlength(note, font=f)) / 2, CH - 130), note, font=f, fill=MUTED + (255,))
+    return img.convert("RGB")
+
+
 def spec_slides_w2(sp):
     s = sp["series"]
     out = [slide(s, sp["cover"][0], sp["cover"][1], cover=True)]
+    if sp.get("kind") == "zone":  # 型J ゾーン表（2026-12-08〜）：表紙→色分けの表
+        out.append(zone_slide(s, sp["table"], sp["note"]))
+        return out
+    if sp.get("kind") == "fill":  # 型L 書き込み（2026-12-08〜）：表紙→空の表→1行ずつ埋める
+        n = len(sp["table"]["rows"])
+        out.append(zone_slide(s, sp["table"], sp["note"], filled=0, show_foot=False))
+        for i in range(n):
+            out.append(zone_slide(s, sp["table"], sp["note"], filled=i + 1, hl=i, show_foot=(i == n - 1)))
+        return out
+    if sp.get("kind") == "sort":  # 型K 仕分け（2026-12-08〜）：表紙→（項目→判定）×項目数→まとめ
+        for k in range(len(sp["items"])):
+            out.append(sort_slide(s, sp["title"], sp["items"], k, False, sp["note"]))
+            out.append(sort_slide(s, sp["title"], sp["items"], k, True, sp["note"]))
+        out.append(slide(s, sp["outro"][0], sp["outro"][1], None, sp["note"]))
+        return out
     if sp.get("kind") == "table":
         out.append(table_slide(s, sp["table"], sp["note"]))
         return out
@@ -647,6 +773,15 @@ def build_w2(out, content="content_w2", only=None):
         elif sp.get("kind") == "levels":  # 問題2.6秒→答え1.6秒（最後の級の答えだけ2.4秒）
             n = len(sp["levels"])
             secs = [2.2] + sum(([2.6, 2.4 if i == n - 1 else 1.6] for i in range(n)), [])
+            fn, dur = slides_reel(sl, sp["series"], secs=secs)
+        elif sp.get("kind") == "zone":  # 型J：表紙2.2秒→ゾーン表8秒
+            fn, dur = slides_reel(sl, sp["series"], secs=[2.2, 8.0])
+        elif sp.get("kind") == "fill":  # 型L：表紙2.2秒→空の表1.2秒→1行1.4秒（最後の行は3.5秒）
+            n = len(sp["table"]["rows"])
+            secs = [2.2, 1.2] + [1.4] * (n - 1) + [3.5]
+            fn, dur = slides_reel(sl, sp["series"], secs=secs)
+        elif sp.get("kind") == "sort":  # 型K：表紙2.2秒→（項目1.5秒→判定1.4秒）×項目数→まとめ2.6秒
+            secs = [2.2] + [1.5, 1.4] * len(sp["items"]) + [2.6]
             fn, dur = slides_reel(sl, sp["series"], secs=secs)
         elif sp.get("kind") == "choice2":  # 2択2.6秒→答え2.2秒、最後にまとめ2.8秒
             secs = [2.2] + [2.6, 2.2] * len(sp["pairs"]) + [2.8]

@@ -398,9 +398,12 @@ STORIES = [
 ]
 
 
-def story_question(series, q, sub):
-    """1枚目：質問（中央下にアンケートスタンプを貼る余白）。"""
+def story_question(series, q, sub, note=None):
+    """1枚目：質問（中央下にアンケートスタンプを貼る余白）。note（2026-12-18〜）は下に小さく出す注意書き。"""
     img, d = frame_base(series, safe_top=250)
+    if note:
+        fn = font(26, False)
+        d.text(((W - d.textlength(note, font=fn)) / 2, H - 385), note, font=fn, fill=MUTED + (255,))
     y = text_block(img, d, q.split("\n"), 420, 96, t=99)
     text_block(img, d, wrap(d, sub, font(42, False), 900), y + 20, 42, color=MUTED, t=99, bold=False)
     d.text(((W - d.textlength("▼ 答えてみてください", font=font(40))) / 2, 1080), "▼ 答えてみてください", font=font(40), fill=ACC[series] + (255,))
@@ -749,6 +752,75 @@ def timer_reel(sp):
         return img
     return fn, t2 + 2.6
 
+GROUP_COLOR = {"stop": (255, 107, 107), "do": (120, 220, 140), "skip": (255, 209, 102), "ai": (90, 200, 250), "human": (255, 209, 102)}
+
+
+def three_slide(series, title, groups, k, note=None, foot=None):
+    """型O 3分類リスト（2026-12-18〜）。1080x1350。上にタイトル、3つの分類（ラベル＋3〜4行）を上から順に出す。k は出す分類の数。"""
+    img, d = frame_base(series, CW, CH, safe_top=70)
+    y = text_block(img, d, wrap(d, title, font(52), 940), 160, 52, t=99, gap=1.25) + 20
+    fi = font(36, False)
+    for gi, (label, ck, items) in enumerate(groups):
+        col = GROUP_COLOR[ck]
+        if gi >= k:
+            col = (60, 76, 100)
+        fl = font(40)
+        tw = d.textlength(label, font=fl)
+        d.rounded_rectangle([60, y, 60 + tw + 60, y + 66], 33, fill=col + (255,))
+        d.text((90, y + 6), label, font=fl, fill=BG + (255,))
+        y += 82
+        for it in items:
+            lines = wrap(d, it, fi, 860)
+            for li, line in enumerate(lines):
+                if gi < k:
+                    if li == 0:
+                        d.text((80, y), "・", font=fi, fill=col + (255,))
+                    d.text((120, y), line, font=fi, fill=WHITE + (255,))
+                y += 50
+            y += 4
+        y += 22
+    if foot and k >= len(groups):
+        ff = font(30, False)
+        for line in wrap(d, foot, ff, 940):
+            d.text(((CW - d.textlength(line, font=ff)) / 2, y), line, font=ff, fill=MUTED + (255,))
+            y += 42
+    if note:
+        f = font(26, False)
+        d.text(((CW - d.textlength(note, font=f)) / 2, CH - 130), note, font=f, fill=MUTED + (255,))
+    return img.convert("RGB")
+
+
+def bingo_slide(series, title, cells, filled, line=None, note=None, foot=None):
+    """型P ビンゴ表（2026-12-18〜）。1080x1350。3×3 のマス。filled はマスを埋めた数（真ん中→残りの順ではなく左上から）。line は光らせる行（0〜2）。"""
+    img, d = frame_base(series, CW, CH, safe_top=70)
+    acc = ACC[series]
+    y = text_block(img, d, wrap(d, title, font(54), 940), 170, 54, t=99, gap=1.25) + 30
+    x0, cw, chh = 75, 310, 250
+    fc = font(36)
+    for i in range(9):
+        r, c = divmod(i, 3)
+        bx, by = x0 + c * cw, y + r * chh
+        on = line is not None and r == line
+        d.rounded_rectangle([bx + 6, by + 6, bx + cw - 6, by + chh - 6], 22,
+                            fill=(30, 62, 80, 255) if on else (26, 44, 70, 255),
+                            outline=(acc if (on or i == 4) else (70, 90, 120)) + (255,), width=6 if on else 3)
+        if i < filled:
+            lines = wrap(d, cells[i], fc, cw - 50)
+            ty = by + (chh - len(lines) * 48) / 2 - 4
+            for ln in lines:
+                d.text((bx + (cw - d.textlength(ln, font=fc)) / 2, ty), ln, font=fc, fill=WHITE + (255,))
+                ty += 48
+        elif i == 4 and filled == 0:
+            m = "まん中"
+            d.text((bx + (cw - d.textlength(m, font=fc)) / 2, by + chh / 2 - 26), m, font=fc, fill=acc + (255,))
+    yb = y + 3 * chh + 30
+    if foot:
+        text_block(img, d, wrap(d, foot, font(40), 940), yb, 40, color=acc, t=99)
+    if note:
+        f = font(26, False)
+        d.text(((CW - d.textlength(note, font=f)) / 2, CH - 130), note, font=f, fill=MUTED + (255,))
+    return img.convert("RGB")
+
 
 def spec_slides_w2(sp):
     s = sp["series"]
@@ -767,6 +839,15 @@ def spec_slides_w2(sp):
             out.append(sort_slide(s, sp["title"], sp["items"], k, False, sp["note"]))
             out.append(sort_slide(s, sp["title"], sp["items"], k, True, sp["note"]))
         out.append(slide(s, sp["outro"][0], sp["outro"][1], None, sp["note"]))
+        return out
+    if sp.get("kind") == "three":  # 型O 3分類リスト（2026-12-18〜）：表紙→分類を1つずつ足す→全体
+        for k in range(1, len(sp["groups"]) + 1):
+            out.append(three_slide(s, sp["title"], sp["groups"], k, sp["note"], sp.get("foot")))
+        return out
+    if sp.get("kind") == "bingo":  # 型P ビンゴ表（2026-12-18〜）：表紙→空のマス→3マスずつ埋める→1列を光らせる
+        for n in (0, 3, 6, 9):
+            out.append(bingo_slide(s, sp["title"], sp["cells"], n, None, sp["note"]))
+        out.append(bingo_slide(s, sp["title"], sp["cells"], 9, 1, sp["note"], sp["foot"]))
         return out
     if sp.get("kind") == "table":
         out.append(table_slide(s, sp["table"], sp["note"]))
@@ -810,7 +891,7 @@ def build_w2(out, content="content_w2", only=None):
     for name, s, q, sub in C.STORIES:
         if only and name not in only:
             continue
-        im = story_question(s, q, sub)
+        im = story_question(s, q, sub, getattr(C, "STORY_NOTE", None))
         im.save(out / f"{name}.png", optimize=True)
         im.save(out / f"{name}.jpg", quality=92)
     for key, sp in C.REELS.items():
@@ -839,6 +920,10 @@ def build_w2(out, content="content_w2", only=None):
         elif sp.get("kind") == "sort":  # 型K：表紙2.2秒→（項目1.5秒→判定1.4秒）×項目数→まとめ2.6秒
             secs = [2.2] + [1.5, 1.4] * len(sp["items"]) + [2.6]
             fn, dur = slides_reel(sl, sp["series"], secs=secs)
+        elif sp.get("kind") == "three":  # 型O：表紙2.2秒→分類1つ目2.4秒→2つ目2.4秒→全体6.5秒（静止して読ませる）
+            fn, dur = slides_reel(sl, sp["series"], secs=[2.2, 2.4, 2.4, 6.5])
+        elif sp.get("kind") == "bingo":  # 型P：表紙2.2秒→空のマス1.0秒→3マスずつ1.8秒×3→1列を光らせて3.5秒
+            fn, dur = slides_reel(sl, sp["series"], secs=[2.2, 1.0, 1.8, 1.8, 1.8, 3.5])
         elif sp.get("kind") == "choice2":  # 2択2.6秒→答え2.2秒、最後にまとめ2.8秒
             secs = [2.2] + [2.6, 2.2] * len(sp["pairs"]) + [2.8]
             fn, dur = slides_reel(sl, sp["series"], secs=secs)

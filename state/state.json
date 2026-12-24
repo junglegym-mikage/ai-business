@@ -1,8 +1,8 @@
 {
  "version": 2,
  "cash": "49261.20255775033270174850",
- "trading_day": "2026-12-23",
- "last_date": "2026-12-23",
+ "trading_day": "2026-12-24",
+ "last_date": "2026-12-24",
  "daily_realized_pnl": "0",
  "positions": {},
  "stops": {},
@@ -109,6 +109,12 @@
    "kind": "filled",
    "symbol": "1475.T",
    "detail": "sell 18 @ 407.0963 (終値 405.200012 < 50日平均)"
+  },
+  {
+   "date": "2026-12-24",
+   "kind": "skipped",
+   "symbol": "SPYM",
+   "detail": "1株でも上限・リスク予算を超えるため見送り"
   }
  ],
  "trades": [

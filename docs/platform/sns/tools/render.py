@@ -655,6 +655,12 @@ def zone_slide(series, tb, note, filled=None, hl=None, show_foot=True):
 
 
 def verdict_color(v):
+    if v.startswith("×"):  # 2026-12-25〜 判断クイズ「どこまでOK？」（○△×）
+        return (255, 107, 107)
+    if v.startswith("△"):
+        return (255, 209, 102)
+    if v.startswith("○"):
+        return (120, 220, 140)
     if "入れない" in v or "やらない" in v:
         return (255, 107, 107)
     if v.startswith("自分"):

@@ -1,19 +1,29 @@
 {
  "version": 2,
  "cash": "49261.20255775033270174850",
- "trading_day": "2026-12-25",
- "last_date": "2026-12-25",
+ "trading_day": "2026-12-28",
+ "last_date": "2026-12-28",
  "daily_realized_pnl": "0",
  "positions": {},
  "stops": {},
- "pending": [],
+ "pending": [
+  {
+   "client_id": "2026-12-28-1343.T-enter",
+   "symbol": "1343.T",
+   "side": "buy",
+   "quantity": 6,
+   "stop_distance": "43.150000",
+   "reason": "20日高値ブレイク・200日平均の上"
+  }
+ ],
  "seen_client_ids": [
   "2026-10-30-SCHD-enter",
   "2026-11-04-VEA-enter",
   "2026-12-03-1306.T-enter",
   "2026-12-03-1475.T-enter",
   "2026-12-04-1306.T-exit",
-  "2026-12-04-1475.T-exit"
+  "2026-12-04-1475.T-exit",
+  "2026-12-28-1343.T-enter"
  ],
  "halted": "",
  "limit_hit_streak": 0,
@@ -115,6 +125,12 @@
    "kind": "skipped",
    "symbol": "SPYM",
    "detail": "1株でも上限・リスク予算を超えるため見送り"
+  },
+  {
+   "date": "2026-12-28",
+   "kind": "accepted",
+   "symbol": "1343.T",
+   "detail": "buy 6 (20日高値ブレイク・200日平均の上)"
   }
  ],
  "trades": [

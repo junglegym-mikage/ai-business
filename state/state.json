@@ -1,21 +1,25 @@
 {
  "version": 2,
- "cash": "49261.20255775033270174850",
- "trading_day": "2026-12-28",
- "last_date": "2026-12-28",
- "daily_realized_pnl": "0",
- "positions": {},
- "stops": {},
- "pending": [
-  {
-   "client_id": "2026-12-28-1343.T-enter",
-   "symbol": "1343.T",
-   "side": "buy",
+ "cash": "37784.00255775033270174850",
+ "trading_day": "2026-12-29",
+ "last_date": "2026-12-29",
+ "daily_realized_pnl": "-11.47",
+ "positions": {
+  "1343.T": {
    "quantity": 6,
-   "stop_distance": "43.150000",
-   "reason": "20日高値ブレイク・200日平均の上"
+   "avg_price": "1910.9550000000",
+   "mark_price": "1907.000000",
+   "stop_price": "1866.87109750000000"
   }
- ],
+ },
+ "stops": {
+  "1343.T": {
+   "side": "sell",
+   "quantity": 6,
+   "stop_price": "1867.8050000000"
+  }
+ },
+ "pending": [],
  "seen_client_ids": [
   "2026-10-30-SCHD-enter",
   "2026-11-04-VEA-enter",
@@ -27,7 +31,9 @@
  ],
  "halted": "",
  "limit_hit_streak": 0,
- "entry_costs": {},
+ "entry_costs": {
+  "1343.T": "11.47"
+ },
  "frozen": {},
  "events": [
   {
@@ -131,6 +137,12 @@
    "kind": "accepted",
    "symbol": "1343.T",
    "detail": "buy 6 (20日高値ブレイク・200日平均の上)"
+  },
+  {
+   "date": "2026-12-29",
+   "kind": "filled",
+   "symbol": "1343.T",
+   "detail": "buy 6 @ 1910.9550 (20日高値ブレイク・200日平均の上)"
   }
  ],
  "trades": [
@@ -221,6 +233,17 @@
    "cost_jpy": "7.33",
    "realized_jpy": "-75.77",
    "reason": "終値 405.200012 < 50日平均"
+  },
+  {
+   "date": "2026-12-29",
+   "symbol": "1343.T",
+   "side": "buy",
+   "quantity": 6,
+   "price": "1910.9550",
+   "price_jpy": "1910.96",
+   "cost_jpy": "11.47",
+   "realized_jpy": "0.00",
+   "reason": "20日高値ブレイク・200日平均の上"
   }
  ]
 }

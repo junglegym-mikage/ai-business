@@ -15,6 +15,7 @@ import content_w6 as C6
 import content_w7 as C7
 import content_w8 as C8
 import content_w9 as C9
+import content_w10 as C10
 
 HERE = Path(__file__).resolve().parent
 SNS = HERE.parent
@@ -118,6 +119,7 @@ def main():
     q += week(C7, "docs/platform/sns/week7")
     q += week(C8, "docs/platform/sns/week8")
     q += week(C9, "docs/platform/sns/week9")
+    q += week(C10, "docs/platform/sns/week10")
     (SNS / "queue.json").write_text(json.dumps(q, ensure_ascii=False, indent=1) + "\n")
     print(len(q), "items")
 
